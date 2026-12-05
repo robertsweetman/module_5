@@ -45,11 +45,10 @@ jobs:
           # Create a copy of the mdbook source
           cp -r mdbook mdbook_main_content
 
-          # Create a modified version of SUMMARY.md that excludes 7_appendix.md and 8_references.md
+          # Create a modified version of SUMMARY.md that excludes the appendix and references
           cd mdbook_main_content
           
-          # Create the modified SUMMARY.md by removing lines containing 7_appendix.md and 8_references.md
-          cat src/SUMMARY.md | grep -v -E '7_appendix\.md|8_references\.md' > src/SUMMARY.md.new
+          grep -v -E '\((\./)?(7_appendix|8_references|appendix|references)\.md([#?][^)]*)?\)' src/SUMMARY.md > src/SUMMARY.md.new
           mv src/SUMMARY.md.new src/SUMMARY.md
           
           # Build the modified book
@@ -182,27 +181,19 @@ jobs:
           ls -la *.pdf
           echo "Generated both full content and main content PDFs"
 
-      - name: Install Pandoc and dependencies
+      - name: Install Pandoc
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc libreoffice
+          sudo apt-get install -y pandoc
 
       - name: Generate Word Documents
         run: |
-          # Convert the full content PDF to DOCX
-          echo "Converting full content PDF to Word format..."
-          soffice --headless --convert-to docx full_content.pdf
-          
-          # Convert the main content PDF to DOCX
-          echo "Converting main content PDF to Word format..."
-          soffice --headless --convert-to docx main_content.pdf
-          
-          # Also create Word documents directly from HTML
+          # Generate Word documents directly from the book HTML
           echo "Converting full content HTML to Word format..."
-          pandoc -f html -t docx book/print.html -o full_content_from_html.docx --extract-media=extracted_media_full
+          pandoc -f html -t docx book/print.html -o full_content.docx --extract-media=extracted_media_full
           
           echo "Converting main content HTML to Word format..."
-          pandoc -f html -t docx book_main_content/print.html -o main_content_from_html.docx --extract-media=extracted_media_main
+          pandoc -f html -t docx book_main_content/print.html -o main_content.docx --extract-media=extracted_media_main
           
           # Get text-only content from HTML for accurate word counting
           pandoc -f html -t plain book/print.html > full_text_content.txt
